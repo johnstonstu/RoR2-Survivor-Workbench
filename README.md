@@ -1,17 +1,54 @@
-# RoR2 Survivor Workbench
+<p align="center">
+  <img src="docs/media/banner.svg" alt="RoR2 Survivor Workbench" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/johnstonstu/RoR2-Survivor-Workbench/actions/workflows/checks.yml"><img alt="Local tool checks" src="https://github.com/johnstonstu/RoR2-Survivor-Workbench/actions/workflows/checks.yml/badge.svg"></a>
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-4f8cff">
+  <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-4fd18b">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-ff9d3c"></a>
+</p>
+
+<p align="center">
+  <b><a href="#start-in-15-minutes">Quick start</a></b> ·
+  <b><a href="#guides">Guides</a></b> ·
+  <b><a href="examples/first-survivor/README.md">First survivor recipe</a></b> ·
+  <b><a href="docs/sound-audition.md">Sound audition</a></b>
+</p>
 
 Local contracts, release checks and honest evidence for building custom **Risk of
-Rain 2 survivors** with any editor or AI assistant. Source repository:
-[johnstonstu/RoR2-Survivor-Workbench](https://github.com/johnstonstu/RoR2-Survivor-Workbench).
-The v0.1.1 core and subsequent local refinements are a workflow starter;
-native survivor acceptance remains separate.
+Rain 2 survivors** with any editor or AI assistant.
 
-The workbench helps a human and focused agents agree on what is current, what
-they own and what actually passed. It catches packaging failures before the
-expensive game loop. It works without an AI account, game install or Unity.
-Its central workflow is [outcome per token](docs/model-routing.md): deterministic
-facts first, compact current context, bounded helpers, standard implementation
-and deeper review only when the uncertainty warrants it.
+Making a survivor means juggling C#, Unity bundles, Wwise banks, animation,
+art, packaging and a lot of playtesting, often with several people or agents
+working at once. The workbench helps everyone agree on **what is current, who
+owns what, and what actually passed**. It catches packaging mistakes before the
+slow game loop, and it runs without an AI account, a game install or Unity.
+
+## What you get
+
+| Piece | What it does |
+|---|---|
+| 🧾 **Contracts** | A strict project and task file: identity, owned paths, inputs, expected skill behaviour |
+| 📦 **Release checks** | Pinned SHA256 inputs, a deterministic allowlisted ZIP, and independent byte-for-byte verification |
+| 🧪 **Honest evidence** | Results recorded by level (static, offline, build, solo, controller, multiplayer, visual, media) so "it compiled" never passes for "it works" |
+| 🧭 **Small context packets** | Bounded, fingerprinted summaries to hand an assistant instead of whole logs |
+| 🛠️ **Proven workflows** | Guides for asset handoffs, sound auditions, staging and local hygiene, learned from shipped survivors |
+
+The core is [outcome per token](docs/model-routing.md): deterministic facts
+first, compact current context, bounded helpers, standard implementation, and
+deeper review only when the uncertainty warrants it.
+
+```mermaid
+flowchart LR
+  A[Contract and task] --> B[One small skill]
+  B --> C[Build-only check]
+  C --> D[Playtest feedback]
+  D -->|picks, notes| B
+  C --> E[Pin and package]
+  E --> F[Verify ZIP]
+  F --> G[Acceptance by evidence level]
+```
 
 ## Start in 15 minutes
 
@@ -44,7 +81,7 @@ For other frameworks, see [the adoption guide](docs/adoption.md). Feed the contr
 Claude, GPT, OpenRouter-compatible clients or your editor. The workbench never
 calls them.
 
-## Working v0.1
+## Commands (v0.1)
 
 | Command | What it does |
 |---|---|
@@ -64,6 +101,27 @@ record contains failed, blocked or unrun checks (receipt still saved); `2`
 means invalid input or an operation failed. Every output/receipt is a new file.
 Select a new filename for each iteration. Run from the workbench checkout with
 `--root` pointing at your survivor repository; no installation is needed.
+
+## Guides
+
+**Getting started**
+- [Adopt an existing or new survivor project](docs/adoption.md)
+- [Build the original first survivor example](examples/first-survivor/README.md)
+
+**Day-to-day development**
+- [Development and acceptance workflow](docs/workflow.md)
+- [Asset/code names, timing, exits and gameplay-camera handoff](docs/asset-interface.md)
+- [Sound audition workflow](docs/sound-audition.md) and its [audition page template](examples/sound-audition/README.md)
+- [Local hygiene: one editor per folder, LFS budget, staging backups](docs/local-hygiene.md)
+- [Model effort, bounded task packets and stop rules](docs/model-routing.md)
+
+**Reference**
+- [Manifest, package and evidence contracts](docs/contracts.md)
+- [Runtime ownership and safe staging design](docs/runtime.md)
+- [Provider/editor adapters](docs/adapters.md)
+- [Architecture and roadmap](docs/architecture.md)
+- [Validation scope and review corrections](docs/validation.md)
+- [Sources, credits and licensing](docs/sources.md)
 
 ## What remains manual
 
@@ -91,17 +149,7 @@ The [source notes](docs/sources.md) distinguish inspected tools and recorded
 lessons from runtime work not rerun here. We did not vendor their code or
 assets. This layer complements BepInEx/R2API and community survivor templates.
 
-- [Adopt an existing/new survivor project](docs/adoption.md)
-- [Build the original first survivor example](examples/first-survivor/README.md)
-- [Manifest, package and evidence contracts](docs/contracts.md)
-- [Development and acceptance workflow](docs/workflow.md)
-- [Asset/code names, timing, exits and gameplay-camera handoff](docs/asset-interface.md)
-- [Runtime ownership and safe staging design](docs/runtime.md)
-- [Provider/editor adapters](docs/adapters.md)
-- [Model effort, bounded task packets and stop rules](docs/model-routing.md)
-- [Architecture and roadmap](docs/architecture.md)
-- [Sources, credits and licensing](docs/sources.md)
-- [Validation scope and review corrections](docs/validation.md)
+## License
 
 MIT covers original workbench code/docs and placeholders under the collective
 RoR2 Survivor Workbench contributor notice. Game, Unity, Wwise and

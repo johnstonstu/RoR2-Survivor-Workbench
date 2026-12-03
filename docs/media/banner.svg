@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
+  <title id="t">RoR2 Survivor Workbench</title>
+  <desc id="d">Original banner: a hexagonal workbench emblem with a spark, beside the project name.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1320"/><stop offset="1" stop-color="#1b2438"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fe3ff"/><stop offset="1" stop-color="#4f8cff"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ff9d3c"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity="0.04"/>
+    </pattern>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <rect width="1280" height="320" rx="24" fill="url(#bg)"/>
+  <rect width="1280" height="320" rx="24" fill="url(#grid)"/>
+  <circle cx="200" cy="160" r="110" fill="#4f8cff" opacity="0.25" filter="url(#blur)"/>
+  <g transform="translate(200 160)">
+    <polygon points="0,-112 97,-56 97,56 0,112 -97,56 -97,-56" fill="#0f1726" stroke="url(#glow)" stroke-width="6"/>
+    <polygon points="0,-82 71,-41 71,41 0,82 -71,41 -71,-41" fill="none" stroke="#9fe3ff" stroke-opacity="0.25" stroke-width="2"/>
+    <!-- workbench: a flat bench with two legs -->
+    <rect x="-58" y="22" width="116" height="12" rx="3" fill="url(#glow)"/>
+    <rect x="-48" y="34" width="10" height="34" rx="2" fill="#4f8cff"/>
+    <rect x="38" y="34" width="10" height="34" rx="2" fill="#4f8cff"/>
+    <!-- spark rising from the bench -->
+    <polygon points="8,-74 -26,-6 -2,-6 -14,16 30,-30 6,-30 22,-74" fill="url(#spark)"/>
+  </g>
+  <text x="372" y="146" fill="#e8eef9" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="62" font-weight="700" letter-spacing="1">RoR2 Survivor Workbench</text>
+  <text x="374" y="196" fill="#9fb3d1" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="26">Contracts, release checks and honest evidence for custom survivors</text>
+  <g font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="18" font-weight="600">
+    <rect x="374" y="226" width="150" height="34" rx="17" fill="#4f8cff" fill-opacity="0.18" stroke="#4f8cff" stroke-opacity="0.6"/>
+    <text x="449" y="249" fill="#bcd6ff" text-anchor="middle">Local first</text>
+    <rect x="536" y="226" width="190" height="34" rx="17" fill="#4fd18b" fill-opacity="0.15" stroke="#4fd18b" stroke-opacity="0.6"/>
+    <text x="631" y="249" fill="#b8f0d0" text-anchor="middle">Standard library</text>
+    <rect x="738" y="226" width="186" height="34" rx="17" fill="#ff9d3c" fill-opacity="0.15" stroke="#ff9d3c" stroke-opacity="0.6"/>
+    <text x="831" y="249" fill="#ffd9b0" text-anchor="middle">Any AI or editor</text>
+  </g>
+</svg>

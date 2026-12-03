@@ -36,6 +36,10 @@ and large survivor-framework modules stay upstream. The transferable practices
 are ownership, native input, authoritative lifecycle, nonfatal cosmetics,
 offline/runtime distinctions, release parity and current handoffs.
 
+Later lessons (December 2026) from Hollow Saint development sessions are
+summarised in [sound audition](sound-audition.md) and [local hygiene](local-hygiene.md).
+They are written as general practice; no project logs, paths or assets were copied.
+
 ## Ecosystem primary sources
 
 - [RoR2 character guide](https://risk-of-thunder.github.io/R2Wiki/Mod-Creation/Assets/Character/): survivor ecosystem and template routes; no new framework is needed here.

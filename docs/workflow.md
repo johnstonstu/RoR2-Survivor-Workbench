@@ -14,7 +14,8 @@ checks unverified, blockers and next action. The next worker reads actual HEAD,
 diff and current task before old plans. Long coordination histories can become
 obsolete even when work is already complete.
 
-When the user owns playtesting, use build-only rapid feedback. Do not turn one
+When the user owns playtesting, use build-only rapid feedback. Keep editors,
+generated media and staging tidy with the [local hygiene](local-hygiene.md) habits. Do not turn one
 skill tweak into a huge unsolicited capture campaign. A capture needs a bounded
 purpose, duration and acceptance assertion; successful process exit or a nice
 screenshot is not terminal semantic evidence.
@@ -54,6 +55,8 @@ presentation. Do not apply that concrete native pattern blindly to a custom
 projectile protocol. Compilation or a host-only scenario cannot prove it.
 
 Before parallel art/code work, use the [asset interface checklist](asset-interface.md).
+For sound effects, use the [sound audition workflow](sound-audition.md): list every
+sound, generate a few takes each, and wire in only what the playtester picked.
 Build one tiny imported action through the intended pipeline before expanding
 the clip set. Review normal-camera readability as well as isolated asset views.
 

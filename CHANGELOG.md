@@ -6,6 +6,9 @@
 - Report named task acceptance coverage separately from supplied-check success.
 - Clarify owning-client projectile requests, server work and skill-family review.
 - Add a small asset/code interface and normal-camera readability checklist.
+- Add a sound audition workflow guide and an original, dependency-free audition page template.
+- Add local hygiene lessons: one editor per project folder, LFS budget, staging backups.
+- Refresh the README with an original banner, emblem, badges and grouped guides.
 
 ## 0.1.1
 

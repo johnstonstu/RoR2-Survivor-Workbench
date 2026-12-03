@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound audition</title>
+<style>
+:root {
+  --bg: #11141a; --panel: #1a1f29; --line: #2c3442; --text: #e7ebf2; --muted: #9aa5b8;
+  --accent: #7cc4ff; --use: #4fd18b; --drop: #ff6b6b; --now: #ffd166; --aim: #6ee7b7;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
+header { padding: 20px 16px 8px; max-width: 1100px; margin: 0 auto; }
+h1 { margin: 0 0 6px; font-size: 22px; }
+.sub { color: var(--muted); margin: 0; }
+main { display: grid; grid-template-columns: 240px 1fr; gap: 16px; max-width: 1100px; margin: 0 auto; padding: 12px 16px 200px; }
+@media (max-width: 760px) { main { grid-template-columns: 1fr; } nav { position: static !important; } }
+nav { position: sticky; top: 12px; align-self: start; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+nav a { display: block; color: var(--text); text-decoration: none; padding: 6px 8px; border-radius: 6px; font-size: 14px; }
+nav a:hover { background: var(--line); }
+nav small { display: block; color: var(--muted); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+.card h2 { margin: 0; font-size: 18px; }
+.meta { color: var(--muted); font-size: 13px; margin: 2px 0 10px; }
+.state { font-size: 13px; color: var(--accent); margin-top: 4px; }
+.strip { border-left: 3px solid; padding: 8px 10px; margin: 8px 0; border-radius: 0 8px 8px 0; background: #0000001f; }
+.strip.now { border-color: var(--now); }
+.strip.aim { border-color: var(--aim); }
+.strip b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+.set { margin-top: 12px; }
+.set h3 { font-size: 14px; margin: 0 0 2px; }
+.prompt { color: var(--muted); font-size: 12px; font-style: italic; margin-bottom: 6px; }
+.row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.row .label { flex: 1; min-width: 140px; }
+.row.use .label { color: var(--use); } .row.drop .label { color: var(--drop); text-decoration: line-through; }
+button { background: var(--line); color: var(--text); border: 1px solid transparent; border-radius: 6px; padding: 5px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+button:hover { border-color: var(--muted); }
+button.on.use, button.on.keep { background: var(--use); color: #06210f; }
+button.on.drop, button.on.replace { background: var(--drop); color: #2a0606; }
+button.on.flag { background: var(--accent); color: #04192a; }
+button.play.playing { background: var(--accent); color: #04192a; }
+.missing { color: var(--muted); font-size: 12px; }
+footer { position: fixed; bottom: 0; left: 0; right: 0; background: var(--panel); border-top: 1px solid var(--line); padding: 10px 16px; }
+footer .bar { max-width: 1100px; margin: 0 auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+footer .main { background: var(--accent); color: #04192a; font-weight: 600; }
+footer #count { flex: 1; color: var(--muted); }
+textarea { display: block; width: 100%; max-width: 1100px; margin: 8px auto 0; height: 90px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: 12px ui-monospace, monospace; }
+</style>
+<script src="catalog.js"></script>
+</head>
+<body>
+<header><h1 id="title"></h1><p class="sub" id="intro"></p></header>
+<main><nav id="nav"></nav><section id="cards"></section></main>
+<footer>
+  <div class="bar"><span id="count"></span><button id="clear">Clear all</button><button class="main" id="copy">Copy picks</button></div>
+  <textarea id="out" readonly placeholder="Copy picks writes the list here too."></textarea>
+</footer>
+<script>
+"use strict";
+const C = window.AUDITION || { title: "No catalog.js found", sounds: [] };
+const KEY = "audition:" + (C.key || C.title);
+let picks = {};
+try { picks = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { picks = {}; }
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+function toggle(k, v) { if (picks[k] === v) delete picks[k]; else picks[k] = v; try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch (e) {} render(); }
+const existing = s => s.kind === "existing";
+const nowFlags = s => existing(s) ? [["keep", "Keep current"], ["flag", "Make new options next round"]]
+  : (s.now && s.now.length ? [["keep", "Keep it"], ["replace", "Replace it"]] : [["keep", "Leave it silent"], ["replace", "Add one"]]);
+const takeFlags = s => existing(s) ? [["use", "Keep"], ["drop", "Drop"]] : [["use", "Use"], ["drop", "Drop"]];
+const allTakes = s => s.sets.flatMap(set => set.takes);
+
+let current = null;
+function player(file) {
+  const b = el("button", "play", "▶ Play");
+  b.onclick = () => {
+    if (current && current.btn === b) { current.audio.pause(); current = null; b.classList.remove("playing"); b.textContent = "▶ Play"; return; }
+    if (current) { current.audio.pause(); current.btn.classList.remove("playing"); current.btn.textContent = "▶ Play"; }
+    const a = new Audio(file);
+    a.onended = () => { b.classList.remove("playing"); b.textContent = "▶ Play"; current = null; };
+    a.onerror = () => { b.replaceWith(el("span", "missing", "no file")); current = null; };
+    a.play().catch(() => {});
+    current = { audio: a, btn: b }; b.classList.add("playing"); b.textContent = "■ Stop";
+  };
+  return b;
+}
+
+function stateText(s) {
+  const flag = picks["now:" + s.id];
+  const used = allTakes(s).filter(t => picks[t.id] === "use").map(t => t.label);
+  const lbl = Object.fromEntries(nowFlags(s));
+  if (flag === "replace" && used.length) return (s.now && s.now.length ? "Replacing with " : "Adding ") + used.join(", ");
+  if (flag) return lbl[flag] + (used.length ? " · using " + used.join(", ") : "");
+  if (used.length) return "Picked " + used.join(", ") + " (current not flagged yet)";
+  return "Undecided";
+}
+
+function build() {
+  document.title = C.title; $("#title").textContent = C.title; $("#intro").textContent = C.intro || "";
+  for (const s of C.sounds) {
+    const card = el("article", "card"); card.id = "s-" + s.id;
+    card.append(el("h2", null, s.title), el("div", "meta", [s.who, s.when, s.feel].filter(Boolean).join(" · ")));
+    const st = el("div", "state"); st.dataset.state = s.id; card.append(st);
+    const now = el("div", "strip now"); now.append(el("b", null, "Now in game"));
+    if (s.now && s.now.length) for (const n of s.now) { const r = el("div", "row"); r.append(el("span", "label", n.label), player(n.file)); now.append(r); }
+    else now.append(el("div", "missing", "Nothing plays here today."));
+    const fr = el("div", "row");
+    for (const [v, txt] of nowFlags(s)) { const b = el("button", v, txt); b.dataset.k = "now:" + s.id; b.dataset.v = v; b.onclick = () => toggle("now:" + s.id, v); fr.append(b); }
+    now.append(fr); card.append(now);
+    if (s.aim) { const a = el("div", "strip aim"); a.append(el("b", null, "Aiming for"), el("div", null, s.aim)); card.append(a); }
+    for (const set of s.sets) {
+      const box = el("div", "set"); box.append(el("h3", null, set.title || "Options"));
+      if (set.prompt) box.append(el("div", "prompt", set.prompt));
+      for (const t of set.takes) {
+        const r = el("div", "row"); r.dataset.take = t.id;
+        r.append(el("span", "label", t.label), player(t.file));
+        for (const [v, txt] of takeFlags(s)) { const b = el("button", v, txt); b.dataset.k = t.id; b.dataset.v = v; b.onclick = () => toggle(t.id, v); r.append(b); }
+        box.append(r);
+      }
+      card.append(box);
+    }
+    $("#cards").append(card);
+    const link = el("a"); link.href = "#s-" + s.id; link.dataset.nav = s.id; $("#nav").append(link);
+  }
+}
+
+function render() {
+  document.querySelectorAll("button[data-k]").forEach(b => b.classList.toggle("on", picks[b.dataset.k] === b.dataset.v));
+  document.querySelectorAll(".row[data-take]").forEach(r => { r.classList.toggle("use", picks[r.dataset.take] === "use"); r.classList.toggle("drop", picks[r.dataset.take] === "drop"); });
+  let done = 0;
+  for (const s of C.sounds) {
+    const txt = stateText(s); if (txt !== "Undecided") done++;
+    $('[data-state="' + s.id + '"]').textContent = txt;
+    const a = $('[data-nav="' + s.id + '"]'); a.textContent = ""; a.append(s.title, el("small", null, txt));
+  }
+  $("#count").textContent = done + " of " + C.sounds.length + " sounds decided";
+}
+
+function pickList() {
+  const lines = [];
+  for (const s of C.sounds) {
+    const flag = picks["now:" + s.id], marked = allTakes(s).filter(t => picks[t.id]);
+    if (!flag && !marked.length) continue;
+    lines.push(s.title + ": " + (flag ? Object.fromEntries(nowFlags(s))[flag] : "current not flagged"));
+    for (const t of marked) lines.push("  " + (picks[t.id] === "use" ? (existing(s) ? "Keep" : "Use") : "Drop") + ": " + t.label + " (" + t.id + ")");
+  }
+  return lines.join("\n") || "No picks yet.";
+}
+
+$("#copy").onclick = async () => {
+  const out = $("#out"); out.value = pickList();
+  try { await navigator.clipboard.writeText(out.value); } catch (e) { out.select(); document.execCommand("copy"); }
+  const b = $("#copy"); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy picks", 1500);
+};
+$("#clear").onclick = () => { picks = {}; try { localStorage.removeItem(KEY); } catch (e) {} render(); };
+build(); render();
+</script>
+</body>
+</html>

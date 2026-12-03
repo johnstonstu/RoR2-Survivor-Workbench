@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-128 -128 256 256" role="img" aria-label="RoR2 Survivor Workbench emblem">
+  <defs>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe3ff"/><stop offset="1" stop-color="#4f8cff"/></linearGradient>
+    <linearGradient id="spark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ff9d3c"/></linearGradient>
+  </defs>
+  <polygon points="0,-112 97,-56 97,56 0,112 -97,56 -97,-56" fill="#0f1726" stroke="url(#glow)" stroke-width="8"/>
+  <polygon points="0,-82 71,-41 71,41 0,82 -71,41 -71,-41" fill="none" stroke="#9fe3ff" stroke-opacity="0.25" stroke-width="3"/>
+  <rect x="-58" y="22" width="116" height="12" rx="3" fill="url(#glow)"/>
+  <rect x="-48" y="34" width="10" height="34" rx="2" fill="#4f8cff"/>
+  <rect x="38" y="34" width="10" height="34" rx="2" fill="#4f8cff"/>
+  <polygon points="8,-74 -26,-6 -2,-6 -14,16 30,-30 6,-30 22,-74" fill="url(#spark)"/>
+</svg>
